@@ -1,0 +1,26 @@
+[Unit]
+Description=SMTP Tunnel Proxy Server (Rust)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/etc/smtp-tunnel
+ExecStart=/opt/smtp-tunnel/bin/smtp-tunnel-server -c /etc/smtp-tunnel/config.yaml
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+# Increase open file descriptor limit (each tunnel channel = 1 fd)
+LimitNOFILE=65536
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/etc/smtp-tunnel
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

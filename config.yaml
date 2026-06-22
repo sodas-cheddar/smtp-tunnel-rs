@@ -1,0 +1,64 @@
+# SMTP Tunnel Configuration (Rust port)
+# Wire-compatible with the Python implementation.
+
+# ============================================================================
+# Server Configuration (for smtp-tunnel-server)
+# ============================================================================
+server:
+  # Listen address (0.0.0.0 for all interfaces)
+  host: "0.0.0.0"
+
+  # SMTP submission port (587 is standard)
+  port: 587
+
+  # Hostname to advertise in SMTP greeting
+  # Use a realistic hostname that matches your server's DNS
+  hostname: "mail.example.com"
+
+  # TLS certificate and key files
+  # Generate with: smtp-tunnel-gen-certs --hostname mail.example.com --output-dir .
+  cert_file: "server.crt"
+  key_file: "server.key"
+
+  # Users configuration file
+  users_file: "users.yaml"
+
+  # Global logging setting (can be overridden per-user)
+  log_users: true
+
+# ============================================================================
+# Client Configuration (for smtp-tunnel-client)
+# ============================================================================
+client:
+  # Tunnel server domain name (FQDN required for certificate verification)
+  server_host: "mail.example.com"
+
+  # Tunnel server port
+  server_port: 587
+
+  # Local SOCKS5 proxy port
+  socks_port: 1080
+
+  # Local SOCKS5 bind address (127.0.0.1 = localhost only)
+  socks_host: "127.0.0.1"
+
+  # Username and secret are set per-user in generated client configs
+  # username: "set-by-adduser"
+  # secret: "set-by-adduser"
+
+  # CA certificate for server verification (RECOMMENDED for security)
+  ca_cert: "ca.crt"
+
+# ============================================================================
+# Stealth Configuration (DPI Evasion) - Optional, kept for compatibility
+# Note: the Rust server/client always operate in "fast binary" mode after
+# the SMTP handshake. These fields are parsed but not currently used.
+# ============================================================================
+stealth:
+  min_delay_ms: 50
+  max_delay_ms: 500
+  pad_to_sizes:
+    - 4096
+    - 8192
+    - 16384
+  dummy_message_probability: 0.1

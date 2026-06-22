@@ -1,0 +1,96 @@
+[package]
+name = "smtp-tunnel"
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.75"
+authors = ["SMTP Tunnel Rust Port"]
+license = "MIT"
+description = "High-speed SMTP-disguised TCP tunnel proxy (Rust port)"
+ readme = "README.md"
+
+[lib]
+name = "smtp_tunnel"
+path = "src/lib.rs"
+
+[[bin]]
+name = "smtp-tunnel-server"
+path = "src/bin/server.rs"
+
+[[bin]]
+name = "smtp-tunnel-client"
+path = "src/bin/client.rs"
+
+[[bin]]
+name = "smtp-tunnel-gen-certs"
+path = "src/bin/gen_certs.rs"
+
+[[bin]]
+name = "smtp-tunnel-adduser"
+path = "src/bin/adduser.rs"
+
+[[bin]]
+name = "smtp-tunnel-deluser"
+path = "src/bin/deluser.rs"
+
+[[bin]]
+name = "smtp-tunnel-listusers"
+path = "src/bin/listusers.rs"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+overflow-checks = false
+
+[profile.dev]
+opt-level = 1
+
+[dependencies]
+# Async runtime
+tokio = { version = "1.41", features = ["rt-multi-thread", "net", "io-util", "macros", "sync", "time", "fs", "process", "signal"] }
+tokio-util = { version = "0.7", features = ["io"] }
+futures-util = "0.3"
+
+# TLS (pure-Rust, fast, no OpenSSL)
+tokio-rustls = "0.26"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pemfile = "2"
+webpki-roots = "0.26"
+rcgen = "0.13"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_yaml = "0.9"
+
+# CLI
+clap = { version = "4", features = ["derive"] }
+
+# Crypto for auth token
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+rand = "0.8"
+
+# IP whitelist
+ipnet = "2"
+
+# Logging
+log = "0.4"
+env_logger = "0.11"
+
+# Errors
+anyhow = "1"
+thiserror = "1"
+
+# ZIP for client packaging
+zip = { version = "2", default-features = false, features = ["deflate", "time"] }
+
+# Misc utilities
+bytes = "1"
+once_cell = "1"
+
+# Socket tuning (buffer sizes, TCP_QUICKACK, etc.)
+socket2 = { version = "0.5", features = ["all"] }
+libc = "0.2"
